@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "YTMusic Video New Tab",
+  "version": "1.0.0",
+  "description": "New tab yang memutar video opening/ending anime yang cocok dengan lagu yang sedang diputar di YouTube Music.",
+  "minimum_chrome_version": "109",
+  "permissions": ["storage", "scripting"],
+  "host_permissions": [
+    "https://music.youtube.com/*",
+    "https://themes.moe/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://music.youtube.com/*"],
+      "js": ["src/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Buka YTMusic Video New Tab",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  }
+}

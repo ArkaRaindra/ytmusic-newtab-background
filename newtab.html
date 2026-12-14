@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>New Tab</title>
+    <link rel="stylesheet" href="src/newtab.css" />
+  </head>
+  <body class="fit-cover">
+    <div class="stage" aria-hidden="true">
+      <div class="fallback-glow"></div>
+      <div class="art" id="artLayer"></div>
+      <video class="bg" id="videoA" muted loop playsinline preload="auto" disablepictureinpicture></video>
+      <video class="bg" id="videoB" muted loop playsinline preload="auto" disablepictureinpicture></video>
+      <div class="dim"></div>
+      <div class="scrim"></div>
+      <div class="grain"></div>
+    </div>
+
+    <main class="page">
+      <header class="topbar">
+        <div class="clock-wrap">
+          <div class="clock" id="clock">--:--</div>
+          <div class="date" id="date"></div>
+        </div>
+
+        <div class="toolbar">
+          <button class="icon-btn" id="btnVideo" type="button" aria-label="Sembunyikan atau tampilkan video" title="Video latar (V)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+              <circle cx="12" cy="12" r="2.7" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btnSearch" type="button" aria-label="Cari tema manual" title="Cari tema (S)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.6" />
+              <path d="m20.2 20.2-4.2-4.2" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="btnSettings" type="button" aria-label="Pengaturan" title="Pengaturan">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7.5h7M15.5 7.5H20M4 16.5h2.5M11 16.5h9" />
+              <circle cx="13" cy="7.5" r="2.4" />
+              <circle cx="8.5" cy="16.5" r="2.4" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="middle">
+        <div class="idle-card" id="idleCard" hidden>
+          <div class="idle-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M9 18V6.8L19.5 4v10.6" />
+              <circle cx="6.4" cy="18" r="2.6" />
+              <circle cx="16.9" cy="15.4" r="2.6" />
+            </svg>
+          </div>
+          <h2>YouTube Music belum terbuka</h2>
+          <p>Buka YouTube Music dan putar lagu. Latar tab baru ini akan otomatis menyesuaikan.</p>
+          <div class="idle-actions">
+            <button class="primary-btn" id="btnOpenMusic" type="button">Buka YouTube Music</button>
+            <button class="ghost-btn" id="btnIdleSearch" type="button">Cari tema manual</button>
+          </div>
+          <p class="idle-hint" id="idleHint">Tip: pencarian manual tetap bisa dipakai tanpa YouTube Music.</p>
+        </div>
+      </div>
+
+      <footer class="nowbar" id="nowbar">
+        <div class="cover" id="cover" hidden>
+          <img id="coverImg" alt="" />
+        </div>
+        <div class="info">
+          <div class="eyebrow">
+            <span class="pulse"></span>
+            <span id="statusText">Menunggu lagu</span>
+          </div>
+          <h1 class="track-title" id="trackTitle">Belum ada lagu</h1>
+          <div class="track-artist" id="trackArtist">Buka YouTube Music untuk memulai</div>
+          <div class="badges" id="badges"></div>
+          <div class="progress" id="progress" hidden><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog id="searchDialog" class="sheet-dialog">
+      <form method="dialog" class="sheet" id="searchForm">
+        <header class="sheet-head">
+          <div>
+            <div class="eyebrow">Pencarian manual</div>
+            <h2>Cari anime atau artis</h2>
+          </div>
+          <button class="icon-btn small" type="button" data-close="searchDialog" aria-label="Tutup">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+
+        <div class="search-field">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.6" /><path d="m20.2 20.2-4.2-4.2" /></svg>
+          <input id="searchInput" type="search" placeholder="mis. Yahari Ore no Seishun, Nagi Yanagi" autocomplete="off" spellcheck="false" />
+          <span class="spinner" id="searchSpinner" hidden></span>
+        </div>
+
+        <div class="search-results" id="searchResults">
+          <div class="empty-state">
+            <p>Ketik judul anime atau nama artis.</p>
+            <small>Pencarian mencakup judul anime dan nama artis.</small>
+          </div>
+        </div>
+
+        <footer class="sheet-foot">
+          <span id="searchHint">Hasil akan muncul di sini.</span>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog id="settingsDialog" class="sheet-dialog">
+      <form method="dialog" class="sheet sheet-narrow">
+        <header class="sheet-head">
+          <div>
+            <div class="eyebrow">Pengaturan</div>
+            <h2>Tampilan</h2>
+          </div>
+          <button class="icon-btn small" type="button" data-close="settingsDialog" aria-label="Tutup">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg>
+          </button>
+        </header>
+
+        <div class="settings">
+          <label class="row">
+            <span><strong>Video latar</strong><small>Putar klip opening/ending</small></span>
+            <input type="checkbox" class="switch" id="setVideo" />
+          </label>
+          <label class="row">
+            <span><strong>Ikut pause</strong><small>Hentikan video saat musik dijeda</small></span>
+            <input type="checkbox" class="switch" id="setPause" />
+          </label>
+          <label class="row">
+            <span><strong>Jam</strong><small>Tampilkan jam dan tanggal</small></span>
+            <input type="checkbox" class="switch" id="setClock" />
+          </label>
+          <label class="row">
+            <span><strong>Paskan penuh</strong><small>Video menutup seluruh layar</small></span>
+            <input type="checkbox" class="switch" id="setFit" />
+          </label>
+
+          <label class="row slider-row">
+            <span><strong>Redup</strong><small id="dimLabel">45%</small></span>
+            <input type="range" id="setDim" min="0" max="90" step="1" />
+          </label>
+          <label class="row slider-row">
+            <span><strong>Blur latar</strong><small id="blurLabel">0 px</small></span>
+            <input type="range" id="setBlur" min="0" max="24" step="1" />
+          </label>
+        </div>
+
+        <p class="settings-note">
+          Footer Chrome 158+ (nama ekstensi + Customize Chrome) adalah UI browser. Klik kanan bilah bawah →
+          <strong>Sembunyikan footer di halaman tab baru</strong> agar halaman penuh.
+        </p>
+
+        <footer class="sheet-foot">
+          <button class="ghost-btn" id="btnResetOverride" type="button" hidden>Kembali ke otomatis</button>
+          <button class="ghost-btn danger" id="btnClearCache" type="button">Hapus cache pencarian</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <script type="module" src="src/newtab.js"></script>
+  </body>
+</html>
