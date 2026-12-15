@@ -5,4 +5,5 @@ export const DEFAULT_SETTINGS = {
   fit: 'cover',
   dim: 30,
   blur: 0,
+  fullscreen: false,
 };

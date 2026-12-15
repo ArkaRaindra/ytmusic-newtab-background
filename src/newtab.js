@@ -2,6 +2,7 @@ import { createApi } from './api.js';
 import { normalizeText, trackKey } from './matcher.js';
 
 const $ = (id) => document.getElementById(id);
+const PAGE_TITLE = 'YTMusic Video';
 
 const els = {
   art: $('artLayer'),
@@ -23,6 +24,7 @@ const els = {
   toast: $('toast'),
   btnVideo: $('btnVideo'),
   btnSearch: $('btnSearch'),
+  btnFullscreen: $('btnFullscreen'),
   btnSettings: $('btnSettings'),
   btnOpenMusic: $('btnOpenMusic'),
   btnIdleSearch: $('btnIdleSearch'),
@@ -37,6 +39,7 @@ const els = {
   setPause: $('setPause'),
   setClock: $('setClock'),
   setFit: $('setFit'),
+  setFullscreen: $('setFullscreen'),
   setDim: $('setDim'),
   setBlur: $('setBlur'),
   dimLabel: $('dimLabel'),
@@ -118,7 +121,7 @@ function renderTrack() {
   }
 
   renderStatus();
-  document.title = track.title ? `${track.title} · ${track.artist || 'YouTube Music'}` : 'New Tab';
+  document.title = track.title ? `${track.title} · ${track.artist || 'YouTube Music'}` : PAGE_TITLE;
 }
 
 function updateProgress() {
@@ -392,10 +395,10 @@ function setIdle(withTab = true) {
     els.idleHint.textContent = 'Jika lagu belum terdeteksi, muat ulang tab YouTube Music.';
   } else {
     heading.textContent = 'YouTube Music belum terbuka';
-    text.textContent = 'Buka YouTube Music dan putar lagu. Latar tab baru ini akan otomatis menyesuaikan.';
+    text.textContent = 'Buka YouTube Music dan putar lagu. Latar halaman ini akan otomatis menyesuaikan.';
     els.idleHint.textContent = 'Tip: pencarian manual tetap bisa dipakai tanpa YouTube Music.';
   }
-  document.title = 'New Tab';
+  document.title = PAGE_TITLE;
 }
 
 async function resetOverride() {
@@ -562,6 +565,7 @@ function applySettings() {
   els.setPause.checked = Boolean(settings.pauseWithMusic);
   els.setClock.checked = Boolean(settings.clock);
   els.setFit.checked = settings.fit !== 'contain';
+  els.setFullscreen.checked = Boolean(settings.fullscreen);
   els.setDim.value = String(settings.dim);
   els.setBlur.value = String(settings.blur);
   els.dimLabel.textContent = `${settings.dim}%`;
@@ -590,6 +594,24 @@ function toggleVideo() {
   }
 }
 
+function updateFullscreenButton() {
+  const active = Boolean(document.fullscreenElement);
+  els.btnFullscreen.setAttribute('aria-pressed', String(active));
+  els.btnFullscreen.title = active ? 'Keluar layar penuh (F)' : 'Layar penuh (F)';
+}
+
+async function toggleFullscreen() {
+  try {
+    if (document.fullscreenElement) {
+      await document.exitFullscreen();
+      return;
+    }
+    await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+  } catch {
+    showToast('Layar penuh tidak tersedia di jendela ini.');
+  }
+}
+
 function tickClock() {
   const now = new Date();
   els.clock.textContent = new Intl.DateTimeFormat('id-ID', {
@@ -609,6 +631,7 @@ function tickClock() {
 function bindEvents() {
   els.btnVideo.addEventListener('click', toggleVideo);
   els.btnSearch.addEventListener('click', openSearch);
+  els.btnFullscreen.addEventListener('click', toggleFullscreen);
   els.btnSettings.addEventListener('click', () => els.settingsDialog.showModal());
   els.btnOpenMusic.addEventListener('click', () => api.openMusic());
   els.btnIdleSearch.addEventListener('click', openSearch);
@@ -667,6 +690,14 @@ function bindEvents() {
   });
   els.setClock.addEventListener('change', () => saveSettings({ clock: els.setClock.checked }));
   els.setFit.addEventListener('change', () => saveSettings({ fit: els.setFit.checked ? 'cover' : 'contain' }));
+  els.setFullscreen.addEventListener('change', () => {
+    saveSettings({ fullscreen: els.setFullscreen.checked });
+    showToast(
+      els.setFullscreen.checked
+        ? 'Ikon toolbar akan membuka halaman dalam layar penuh.'
+        : 'Layar penuh otomatis dimatikan.',
+    );
+  });
   els.setDim.addEventListener('input', () => saveSettings({ dim: Number(els.setDim.value) }));
   els.setBlur.addEventListener('input', () => saveSettings({ blur: Number(els.setBlur.value) }));
 
@@ -692,6 +723,10 @@ function bindEvents() {
         event.preventDefault();
         toggleVideo();
         break;
+      case 'f':
+        event.preventDefault();
+        toggleFullscreen();
+        break;
       case 'b': {
         event.preventDefault();
         const blurred = Number(settings.blur) > 0;
@@ -714,12 +749,15 @@ function bindEvents() {
       activeVideo.pause();
     }
   });
+
+  document.addEventListener('fullscreenchange', updateFullscreenButton);
 }
 
 /* -------------------------------------------------------------------- start */
 
 applySettings();
 bindEvents();
+updateFullscreenButton();
 tickClock();
 setInterval(tickClock, 15000);
 setInterval(updateProgress, 400);

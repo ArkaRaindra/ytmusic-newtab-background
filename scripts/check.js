@@ -27,7 +27,7 @@ try {
 if (manifest) {
   const referenced = new Set([
     manifest.background?.service_worker,
-    manifest.chrome_url_overrides?.newtab,
+    'newtab.html',
     ...Object.values(manifest.icons || {}),
     ...(manifest.content_scripts || []).flatMap((entry) => entry.js || []),
   ]);

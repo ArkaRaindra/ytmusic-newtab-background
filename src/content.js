@@ -101,7 +101,7 @@
     return false;
   });
 
-  // Timer di tab background bisa di-throttle Chrome, jadi halaman new tab juga
+  // Timer di tab background bisa di-throttle Chrome, jadi halaman video juga
   // meminta state secara aktif lewat service worker (GET_TRACK).
   tick();
   timer = setInterval(tick, POLL_MS);

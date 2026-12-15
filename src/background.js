@@ -1,6 +1,6 @@
 /**
  * Service worker: menyimpan state pemutar YouTube Music, melakukan resolusi
- * lagu -> tema anime (dengan cache), dan melayani halaman new tab.
+ * lagu -> tema anime (dengan cache), dan membuka halaman pemutar.
  */
 import {
   fetchArtistIndex,
@@ -14,6 +14,8 @@ const SESSION_STATE = 'ytmState';
 const CACHE_KEY = 'themeCache';
 const PINS_KEY = 'pins';
 const INDEX_KEY = 'artistIndex';
+const PAGE_FILE = 'newtab.html';
+const PAGE_URL = chrome.runtime.getURL(PAGE_FILE);
 
 const DAY = 24 * 60 * 60 * 1000;
 const CACHE_TTL = 45 * DAY;
@@ -311,6 +313,37 @@ chrome.runtime.onInstalled.addListener(() => {
   });
 });
 
+async function openPage() {
+  let tab = null;
+
+  // Pakai kembali tab pemutar yang sudah terbuka supaya klik ikon tidak
+  // menumpuk banyak tab. Kalau query tidak diizinkan, cukup buat tab baru.
+  try {
+    const pages = await chrome.tabs.query({ url: `${PAGE_URL}*` });
+    tab = pages[0] || null;
+  } catch {
+    /* lanjut dengan tab baru */
+  }
+
+  if (tab?.id != null) {
+    try {
+      await chrome.tabs.update(tab.id, { active: true });
+    } catch {
+      tab = null;
+    }
+    if (tab?.windowId != null) {
+      await chrome.windows.update(tab.windowId, { focused: true }).catch(() => {});
+    }
+  }
+
+  if (!tab) tab = await chrome.tabs.create({ url: PAGE_URL });
+
+  if (tab?.windowId == null) return;
+  const stored = await chrome.storage.local.get('settings');
+  if (!stored.settings?.fullscreen) return;
+  await chrome.windows.update(tab.windowId, { state: 'fullscreen' }).catch(() => {});
+}
+
 chrome.action.onClicked.addListener(() => {
-  chrome.tabs.create({ url: chrome.runtime.getURL('newtab.html') });
+  openPage().catch(() => {});
 });

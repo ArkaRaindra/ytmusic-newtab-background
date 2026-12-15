@@ -1,5 +1,5 @@
 /**
- * Lapisan tipis di atas chrome.runtime / chrome.storage supaya halaman new tab
+ * Lapisan tipis di atas chrome.runtime / chrome.storage supaya halaman video
  * bisa juga dijalankan sebagai preview biasa (tanpa ekstensi).
  */
 
